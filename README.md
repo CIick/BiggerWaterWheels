@@ -17,7 +17,7 @@ Both are built up like the small wheel: place the axle block, then right-click i
 
 The wood must be oak, maple, kapok, redwood, ebony, walnut or purpleheart, as for the small wheel. The wheels are one block thick, like the small one.
 
-Install it on the server and on every client.
+Install it on the server and on every client: download `biggerwaterwheels_<version>.zip` from [Releases](https://github.com/CIick/BiggerWaterWheels/releases) and put it, still zipped, in the Mods folder.
 
 ## How it works
 
@@ -36,6 +36,10 @@ Needs PowerShell 7, Python 3 and Vintage Story installed (for the source model).
     pwsh build.ps1 -GameDir <path>  # use a game install somewhere other than %APPDATA%\Vintagestory
 
 Tests: `python -I -m unittest discover -s tools`.
+
+## Releases
+
+`.github/workflows/release.yml` builds the mod on every push to `main` and publishes it as release `v<version>` when `modinfo.json` has a version that has no release yet. It fetches the official Vintage Story server to make the models from. To release, bump the version in `modinfo.json`.
 
 ## License
 

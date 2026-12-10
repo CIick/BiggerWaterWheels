@@ -12,8 +12,11 @@ $ErrorActionPreference = "Stop"
 $root = $PSScriptRoot
 $modid = "biggerwaterwheels"
 $sizes = 5, 7
+# Windows has "python"; Linux runners often only "python3".
+$python = if (Get-Command python3 -ErrorAction SilentlyContinue -CommandType Application |
+        Where-Object Source -notlike "*WindowsApps*") { "python3" } else { "python" }
 
-python -I -m unittest discover -s "$root/tools"
+& $python -I -m unittest discover -s "$root/tools"
 if ($LASTEXITCODE) { throw "Shape scaler tests failed" }
 
 $stage = "$root/artifacts/stage"
@@ -27,7 +30,7 @@ if (-not (Test-Path $source)) { throw "Game shape not found: $source (pass -Game
 $shapes = "$stage/assets/$modid/shapes/block"
 New-Item -ItemType Directory $shapes -Force | Out-Null
 foreach ($size in $sizes) {
-    python -I "$root/tools/scale_shape.py" $source "$shapes/waterwheel${size}m.json" $size
+    & $python -I "$root/tools/scale_shape.py" $source "$shapes/waterwheel${size}m.json" $size
     if ($LASTEXITCODE) { throw "Scaling the shape to $size m failed" }
 }
 

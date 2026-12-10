@@ -1,0 +1,89 @@
+# Builds the mod and publishes it as a GitHub release when modinfo.json has a version that has no
+# release yet. The models are made from the game's own water wheel model, so the job fetches the
+# official Vintage Story server and builds against it; nothing from the game is kept in the repo.
+# To release: bump "version" in modinfo.json and push to main. Run it by hand with:
+#   gh workflow run release.yml
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  # Any 1.22 server has the source model; pinned so every build uses the same one.
+  GAME_VERSION: "1.22.7"
+  GAME_SHA256: "a7d4a520604590a96de812ee6c6baf4404d43d86cf1ec4fbac1b3a580b52c847"
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Is this version released?
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(python3 -I -c "import json; print(json.load(open('modinfo.json', encoding='utf-8-sig'))['version'])")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo "v$version is already released; bump the version in modinfo.json to release again."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Cache the game
+        if: steps.version.outputs.skip == 'false'
+        id: game-cache
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/game
+          key: vs-server-linux-x64-${{ env.GAME_VERSION }}
+
+      - name: Fetch the game
+        if: steps.version.outputs.skip == 'false' && steps.game-cache.outputs.cache-hit != 'true'
+        run: |
+          tarball="vs_server_linux-x64_${GAME_VERSION}.tar.gz"
+          curl -fsSL -o "$RUNNER_TEMP/$tarball" "https://cdn.vintagestory.at/gamefiles/stable/${tarball}"
+          echo "${GAME_SHA256}  $RUNNER_TEMP/$tarball" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/game"
+          tar xzf "$RUNNER_TEMP/$tarball" -C "$RUNNER_TEMP/game"
+          rm "$RUNNER_TEMP/$tarball"
+
+      - name: Build
+        if: steps.version.outputs.skip == 'false'
+        shell: pwsh
+        run: |
+          $shape = Get-ChildItem "$env:RUNNER_TEMP/game" -Recurse -Filter waterwheel3m.json |
+            Where-Object FullName -like "*assets/survival/shapes/block/wood/mechanics/*" | Select-Object -First 1
+          if (-not $shape) { throw "waterwheel3m.json not found in the game server" }
+          $gameDir = $shape.FullName.Substring(0, $shape.FullName.IndexOf("/assets/survival/"))
+          ./build.ps1 -GameDir $gameDir
+
+      - name: Publish the release
+        if: steps.version.outputs.skip == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          zip="artifacts/biggerwaterwheels_${VERSION}.zip"
+          test -f "$zip"
+          cat > "$RUNNER_TEMP/notes.md" <<EOF
+          Bigger Water Wheels ${VERSION} for Vintage Story 1.22 and newer.
+
+          Download \`biggerwaterwheels_${VERSION}.zip\` and put it in the Mods folder of the server and of every player. Do not unzip it.
+
+          Adds a 5 by 5 large water wheel and a 7 by 7 great water wheel next to the game's small one. See the README for recipes and build costs.
+          EOF
+          gh release create "v${VERSION}" "$zip" --target "$GITHUB_SHA" \
+            --title "Bigger Water Wheels ${VERSION}" --notes-file "$RUNNER_TEMP/notes.md"
