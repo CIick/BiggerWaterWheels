@@ -1,0 +1,92 @@
+{
+	code: "waterwheel",
+	class: "BlockWaterwheel",
+	entityClass: "Generic",
+	entityBehaviors: [
+		{ name: "Burning" },
+		{ name: "MPWaterWheel", properties: {
+			diameterByType: { "*-5m-*": 5, "*-7m-*": 7 }
+		} },
+		{ name: "RightClickConstructable", properties: {
+			brokenDropsRatio: 0.8,
+			stagesByType: {
+				"*-5m-*": [
+					{ addElements: [ "MainOrigin/ORIGIN1WoodShaft", "MainOrigin/ORIGIN2Hubs" ] },
+					{ requireStacks: [ { type: "block", name: "waterwheelbuilding-ingredient-supportbeams", code: "game:supportbeam-*", allowedVariants: ["oak", "maple", "kapok", "redwood", "ebony", "walnut", "purpleheart"], quantity: 28, storeWildCard: "wood" } ], addElements: ["MainOrigin/ORIGIN3Spokes"] },
+					{ requireStacks: [ { type: "item", code: "game:plank-{wood}", quantity: 80 }, { type: "item", code: "game:resin", quantity: 7 } ], addElements: ["MainOrigin/ORIGIN4Rims"] },
+					{ requireStacks: [ { type: "block", code: "game:supportbeam-{wood}", quantity: 28 }, { type: "item", code: "game:resin", quantity: 7 } ], addElements: ["MainOrigin/ORIGIN5Braces"] },
+					{ requireStacks: [ { type: "item", code: "game:metalnailsandstrips-*", storeWildCard: "metal", quantity: 14 } ], addElements: ["MainOrigin/ORIGIN6NailsStrips"] },
+					{ requireStacks: [ { type: "item", code: "game:plank-{wood}", quantity: 80 }, { type: "item", code: "game:resin", quantity: 7 } ], addElements: ["MainOrigin/ORIGIN7Paddles"] },
+					{ requireStacks: [ ], actionLangCode: "Launch" }
+				],
+				"*-7m-*": [
+					{ addElements: [ "MainOrigin/ORIGIN1WoodShaft", "MainOrigin/ORIGIN2Hubs" ] },
+					{ requireStacks: [ { type: "block", name: "waterwheelbuilding-ingredient-supportbeams", code: "game:supportbeam-*", allowedVariants: ["oak", "maple", "kapok", "redwood", "ebony", "walnut", "purpleheart"], quantity: 38, storeWildCard: "wood" } ], addElements: ["MainOrigin/ORIGIN3Spokes"] },
+					{ requireStacks: [ { type: "item", code: "game:plank-{wood}", quantity: 112 }, { type: "item", code: "game:resin", quantity: 10 } ], addElements: ["MainOrigin/ORIGIN4Rims"] },
+					{ requireStacks: [ { type: "block", code: "game:supportbeam-{wood}", quantity: 38 }, { type: "item", code: "game:resin", quantity: 10 } ], addElements: ["MainOrigin/ORIGIN5Braces"] },
+					{ requireStacks: [ { type: "item", code: "game:metalnailsandstrips-*", storeWildCard: "metal", quantity: 20 } ], addElements: ["MainOrigin/ORIGIN6NailsStrips"] },
+					{ requireStacks: [ { type: "item", code: "game:plank-{wood}", quantity: 112 }, { type: "item", code: "game:resin", quantity: 10 } ], addElements: ["MainOrigin/ORIGIN7Paddles"] },
+					{ requireStacks: [ ], actionLangCode: "Launch" }
+				]
+			}
+		} },
+	],
+	behaviors: [ { name: "HorizontalOrientable" }, { name: "BlockEntityInteract" } ],
+	attributes: {
+		handbook: {
+			groupBy: ["waterwheel-*"]
+		}
+	},
+	variantgroups: [
+		{ code: "size", states: ["5m", "7m"] },
+		{ code: "side", loadFromProperties: "abstract/horizontalorientation" }
+	],
+	creativeinventory: { "general": ["*-north"], "mechanics": ["*-north"] },
+	shape: {
+		base: "biggerwaterwheels:block/waterwheel{size}",
+		rotateYByType: { "*-north": 90, "*-east": 0, "*-south": 270, "*-west": 180 },
+		selectiveElements: ["MainOrigin/ORIGIN1WoodShaft/*", "MainOrigin/ORIGIN2Hubs/*"]
+	},
+	blockmaterial: "Wood",
+	textures: {
+		wood: { base: "game:block/wood/planks/generic" },
+		cloth: { base: "game:block/cloth/linen/normal1" }
+	},
+	sidesolid: {
+		all: false
+	},
+	sideopaque: {
+		all: false
+	},
+	combustibleProps: {
+		burnTemperature: 600,
+		burnDuration: 20,
+	},
+	rainPermeable: true,
+	drops: [
+		{ type: "block", code: "biggerwaterwheels:waterwheel-{size}-north" },
+	],
+	resistance: 3.5,
+	lightAbsorption: 0,
+	maxStackSize: 4,
+	guiTransform: {
+		origin: { x: 0.45, y: 0.5, z: 0.5 },
+		scale: 1.2
+	},
+	tpHandTransform: {
+		translation: { x: -0.5, y: -0.4, z: -0.4 },
+		rotation: { x: 0, y: -90, z: 0 },
+		scale: 0.8
+	},
+	groundTransform: {
+		translation: { x: -0.08, y: 0.24, z: 0 },
+		rotation: { x: 0, y: 0, z: 45 },
+		scale: 3.5
+	},
+	sounds: {
+		"hit": "game:block/planks",
+		"break": "game:block/planks",
+		"place": "game:block/planks",
+		"walk": "game:walk/wood"
+	}
+}

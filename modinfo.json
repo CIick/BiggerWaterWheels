@@ -1,0 +1,11 @@
+{
+  "type": "content",
+  "modid": "biggerwaterwheels",
+  "name": "Bigger Water Wheels",
+  "version": "1.0.1",
+  "description": "Adds a 5 by 5 large water wheel and a 7 by 7 great water wheel next to the game's 3 by 3 small water wheel. Bigger wheels give more power and cost more to build.",
+  "authors": ["Click"],
+  "side": "Universal",
+  "requiredOnClient": true,
+  "dependencies": { "game": "1.22.0" }
+}

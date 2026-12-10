@@ -1,0 +1,8 @@
+{
+	"block-waterwheel-5m-*": "Large water wheel",
+	"block-waterwheel-7m-*": "Great water wheel",
+	"block-handbooktitle-waterwheel-5m-*": "Construction",
+	"block-handbooktext-waterwheel-5m-*": "A large water wheel is 5 blocks across. Craft it from a small water wheel and two more small 4-way hubs, place it, then build it up stage by stage like the small wheel, with more support beams, planks, nails and strips, and resin. Its paddles reach two blocks out from the axle, so place it two blocks above rapidly flowing water, and keep the whole wheel clear of solid blocks. It gives about twice the torque of a small wheel for each water block its paddles touch.",
+	"block-handbooktitle-waterwheel-7m-*": "Construction",
+	"block-handbooktext-waterwheel-7m-*": "A great water wheel is 7 blocks across. Craft it from a large water wheel and two more small 4-way hubs, place it, then build it up stage by stage, with even more support beams, planks, nails and strips, and resin. Its paddles reach three blocks out from the axle, so place it three blocks above rapidly flowing water, and keep the whole wheel clear of solid blocks. It gives about three times the torque of a small wheel for each water block its paddles touch."
+}
